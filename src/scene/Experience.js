@@ -554,7 +554,11 @@ export class Experience {
 
   applyHandInput(hand, dt) {
     const showReticle = Boolean(
-      hand?.detected && this.mode === 'SCATTER' && this.photoWall.shouldRender()
+      hand?.detected &&
+      this.mode === 'SCATTER' &&
+      !hand.isFist &&
+      !hand.modeTransitioning &&
+      this.photoWall.shouldRender()
     );
 
     if (showReticle) {
@@ -603,8 +607,13 @@ export class Experience {
       return;
     }
     this._handDetected = true;
-    // 瞄准和捏合期间暂停手势带动的镜头旋转与缩放，并同步锚点避免松手跳变。
-    if (this.mode === 'FOCUS' || hand.pinching || (showReticle && (hand.aimFrozen || this.hoveredPhotoId))) {
+    // 瞄准、捏合及展开/收起切换期间暂停手势带动的镜头旋转与缩放，并同步锚点避免松手跳变。
+    if (
+      this.mode === 'FOCUS' ||
+      hand.pinching ||
+      hand.modeTransitioning ||
+      (showReticle && (hand.aimFrozen || this.hoveredPhotoId))
+    ) {
       this._handSmoothX = hand.x;
       this._handSmoothY = hand.y;
       this._handMovingX = false;
