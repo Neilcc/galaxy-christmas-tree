@@ -677,18 +677,30 @@ export class Controls {
       this.camError.textContent = error;
       this.camError.classList.remove('hidden');
       this.gestureBadge.textContent = '手势不可用';
-      this.gestureBadge.classList.remove('active');
+      this.gestureBadge.classList.remove('active', 'is-expand', 'is-collapse', 'is-pinch', 'is-confirmed');
+      this.gestureBadge.style.setProperty('--gesture-progress', '0');
     } else {
       this.camError.classList.add('hidden');
       if (message) {
         this.gestureBadge.textContent = message;
       }
+      if (!isActive) {
+        this.gestureBadge.classList.remove('active', 'is-expand', 'is-collapse', 'is-pinch', 'is-confirmed');
+        this.gestureBadge.style.setProperty('--gesture-progress', '0');
+      }
     }
   }
 
-  handleGestureLabel(text, detected) {
+  handleGestureLabel(text, detected, meta = null) {
     this.gestureBadge.textContent = text;
     this.gestureBadge.classList.toggle('active', Boolean(detected));
+    const intent = detected ? meta?.intent || 'idle' : 'idle';
+    const progress = detected ? Math.max(0, Math.min(1, Number(meta?.progress) || 0)) : 0;
+    this.gestureBadge.classList.toggle('is-expand', intent === 'expand' || intent === 'expand-confirmed');
+    this.gestureBadge.classList.toggle('is-collapse', intent === 'collapse' || intent === 'collapse-confirmed');
+    this.gestureBadge.classList.toggle('is-pinch', intent === 'pinch');
+    this.gestureBadge.classList.toggle('is-confirmed', intent.endsWith('-confirmed'));
+    this.gestureBadge.style.setProperty('--gesture-progress', progress.toFixed(3));
     if (!detected) {
       this.updateReticle({ visible: false });
     }
